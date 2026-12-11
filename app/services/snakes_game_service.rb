@@ -85,7 +85,7 @@ class SnakesGameService
 
     if moving_towards_the_food?
       reward += 2
-    elsif moving_away_from_food?
+    elsif moved_away_from_food?
       reward -= 1
     end
 

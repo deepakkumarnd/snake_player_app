@@ -27,8 +27,8 @@ class SnakeBoard
   end
 
   def position_of(item)
-    (0..rows).each do |i|
-      (0..cols).each do |j|
+    (0...rows).each do |i|
+      (0...cols).each do |j|
         if grid[i][j] == item
           return Position.new(i, j)
         end
