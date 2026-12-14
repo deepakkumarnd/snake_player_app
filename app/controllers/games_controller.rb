@@ -1,8 +1,13 @@
 class GamesController < ApplicationController
 
+  DEFAULT_BOARD = { rows: 8, cols: 8 }.freeze
+
   before_action :set_game_id, except: [:index]
   def index
-    @game_board = SnakeBoard.empty_grid(rows: 8, cols: 8)
+    # The agent decides the board size; its model is trained for one size only.
+    config = SnakesGameService.board_config
+    @agent_unavailable = config.nil?
+    @game_board = SnakeBoard.empty_grid(**(config || DEFAULT_BOARD))
     @game_id = session[:game_id] = SecureRandom.uuid
   end
 

@@ -13,6 +13,29 @@ class SnakesGameService
   UPSTREAM_SERVICE_NEXT_MOVE = "http://localhost:8000/snakes/next-move"
   UPSTREAM_SERVICE_FEEDBACK = "http://localhost:8000/snakes/feedback"
   UPSTREAM_SERVICE_STATS = "http://localhost:8000/snakes/stats"
+  UPSTREAM_SERVICE_CONFIG = "http://localhost:8000/snakes/config"
+
+  # Board size the agent was started with, e.g. { rows: 12, cols: 12 }, or nil
+  # if the agent is unreachable or returns something unusable.
+  def self.board_config
+    uri = URI.parse(UPSTREAM_SERVICE_CONFIG)
+    response = Net::HTTP.start(uri.host, uri.port, open_timeout: 2, read_timeout: 2) do |http|
+      http.get(uri.request_uri, "Accept" => "application/json")
+    end
+    unless response.is_a?(Net::HTTPSuccess)
+      Rails.logger.error "Config request failed: #{response.code} #{response.message}"
+      return nil
+    end
+
+    config = JSON.parse(response.body)
+    rows, cols = config["rows"], config["cols"]
+    return nil unless rows.is_a?(Integer) && cols.is_a?(Integer) && rows.positive? && cols.positive?
+
+    { rows: rows, cols: cols }
+  rescue StandardError => e
+    Rails.logger.error "Unable to fetch board config from agent: #{e.class}: #{e.message}"
+    nil
+  end
 
   def initialize(game_id, current, previous)
     @game_id = game_id

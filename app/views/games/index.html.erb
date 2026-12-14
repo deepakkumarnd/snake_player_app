@@ -1,5 +1,8 @@
 <h1>Snake Game</h1>
 <main>
+  <% if @agent_unavailable %>
+    <p><strong>Could not reach the snake agent to get the board size; using <%= @game_board.rows %>x<%= @game_board.cols %>. Start the agent and reload.</strong></p>
+  <% end %>
   <div>
     <p>Game ID: <em><%= @game_id %></em></p>
   </div>
